@@ -1,0 +1,29 @@
+#!/system/bin/sh
+
+PATH=/system/bin:/system/xbin
+
+dest_dir=/system/bin
+binfmt_misc_dir=/proc/sys/fs/binfmt_misc
+
+# if you don't see the files 'register' and 'status' in /proc/sys/fs/binfmt_misc
+# then run the following command:
+# mount -t binfmt_misc none /proc/sys/fs/binfmt_misc
+
+# this is to add the supported binary formats via binfmt_misc
+
+if [ ! -e $binfmt_misc_dir/register ]; then
+	mount -t binfmt_misc none $binfmt_misc_dir
+fi
+
+cd $binfmt_misc_dir
+if [ -e register ]; then
+	# register Houdini for arm binaries
+	echo ':arm_exe:M::\\x7f\\x45\\x4c\\x46\\x01\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\x00\\x28::'"$dest_dir/houdini:P" > register
+	echo ':arm_dyn:M::\\x7f\\x45\\x4c\\x46\\x01\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x00\\x28::'"$dest_dir/houdini:P" > register
+	echo ':arm64_exe:M::\\x7f\\x45\\x4c\\x46\\x02\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\x00\\xb7::'"$dest_dir/houdini64:P" > register
+	echo ':arm64_dyn:M::\\x7f\\x45\\x4c\\x46\\x02\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x00\\xb7::'"$dest_dir/houdini64:P" > register
+else
+	log -pe -thoudini "No binfmt_misc support"
+fi
+
+exit 0
