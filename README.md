@@ -31,7 +31,7 @@ registrations.
 | [7.1](7.1/README.md) | 7.1 Nougat | 7.1.1b_x.49852 | arm32 only | 179 |
 | [9.0](9.0/README.md) | 9 Pie | 9.0.7a_y.38597 / 9.0.7a_z.38597 | arm64 + arm32 | 507 |
 | [14.0](14.0/README.md) | 14 | 14.0.0_y.GoogleGame_com1.3 / 14.0.0_z.GoogleGame_com1.3 | arm64 + arm32 | 650 |
-| [17.0](17.0/README.md) | 17 (GoogleBook) | 17.0.0_z.39885.g | arm64 only | 424 |
+| [17.0](17.0/README.md) | 17 (GoogleBook) | 17.0.0_z.39885.g | arm64 only | 423 |
 
 Version strings are read straight from each `libhoudini.so`
 (`strings ... | grep "version:"`).

@@ -22,7 +22,7 @@ guest runtime.
 ├── README.md              this file
 ├── Android.bp             build definition
 ├── guest-libs.mk          guest library list
-├── libhoudini.sha256      donor / patched digests
+├── libhoudini.sha256      translator digest
 ├── build.prop.reference   reference bridge props
 ├── fix_permissions.sh     restores owner:group:mode
 ├── bin/
@@ -37,13 +37,15 @@ guest runtime.
 │       └── init.houdini.rc  enables the bridge on early-init
 └── lib64/
     ├── libhoudini.so      64-bit translator
-    └── arm64/             64-bit guest runtime (414 files)
+    ├── libtcb.so          translator companion (dlopen'ed at init)
+    └── arm64/             64-bit guest runtime (412 files)
 ```
 
 ### ELF facts
 | File | Type | Arch | Purpose |
 |---|---|---|---|
 | `lib64/libhoudini.so` | shared object | x86-64 | 64-bit translator |
+| `lib64/libtcb.so` | shared object | x86-64 | companion lib, dlopen'ed by the translator at init |
 | `bin/houdini64` | PIE executable | x86-64 | binfmt runner for arm64 guests |
 | `lib64/arm64/*.so` | shared object | ARM aarch64 | 64-bit guest runtime |
 
@@ -83,9 +85,21 @@ The script restores:
 - This build is the **GoogleBook** (Android on PC) Houdini, identified by the
   `.g` vendor tag in `17.0.0_z.39885.g`. It is not the Google Play Games for
   PC (GoogleGame) build used by 14.0.
-- The patched `libhoudini.so` digest is recorded in `libhoudini.sha256`
-  (`patched 5c4f83b0…`); the donor digest is `a252c506…`.
+- The payload comes from the GoogleBook `system_a` image and ships
+  unmodified: `lib64/libhoudini.so` is byte-identical to the image copy
+  (sha256 `a252c506…`, recorded in `libhoudini.sha256`), and so are
+  `libtcb.so`, `houdini64`, the `binfmt_misc` entries and all 412 guest libs.
+- One file is a deliberate local variant: `etc/houdini/cpuinfo.arm64.txt`
+  describes a Qualcomm SM8550 guest CPU instead of the image's generic ARMv8
+  placeholder (it keeps `atomics` and adds `evtstrm`). It changes what
+  translated apps read from `/proc/cpuinfo`; drop in the image copy if you
+  want a byte-exact mirror.
 - Do not mix files with other Houdini versions.
 - Confirm activation: `logcat | grep -i nativebridge`.
 - Version check: `strings -a lib64/libhoudini.so | grep 'version:'`
   → `version: 17.0.0_z.39885.g`.
+
+> **Note:** the stock `libhoudini.so` needs the pool-B workspace patch applied
+> before it works — without it the image boots fine but every ARM game freezes
+> during translation. This package ships the unmodified GoogleBook blob, so
+> patch it before building the image.
